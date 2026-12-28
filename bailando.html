@@ -71,6 +71,13 @@ legend{font-size:13px;font-weight:700;color:var(--oro);margin-bottom:4px}
 #pausa{position:absolute;inset:0;background:rgba(30,6,22,.86);display:grid;place-items:center;padding:20px}
 #pausa>div{width:min(320px,100%);text-align:center}
 #pausa h2{font-size:38px;font-weight:900;color:var(--oro);margin-bottom:16px}
+#aviso{position:absolute;background:#4b2413;border-top:4px solid var(--oro);display:grid;align-items:center;justify-items:center;overflow:auto;
+  padding:12px calc(18px + var(--sr)) calc(12px + var(--sb)) calc(18px + var(--sl))}
+#aviso>div{width:100%;max-width:420px}
+#aviso h2{font-size:27px;line-height:1.05;font-weight:900;color:var(--oro)}
+#aviso p{font-size:18px;line-height:1.35;margin:10px 0 16px}
+#aviso .gran:disabled{opacity:.45}
+@media (max-height:620px){#aviso h2{font-size:22px} #aviso p{font-size:15.5px;margin:6px 0 10px;line-height:1.3} #aviso .gran{min-height:46px;font-size:18px}}
 @media (max-height:430px){
   body.horiz .panel{width:min(56%,470px);padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}
   body.horiz .lema{margin:4px 0 6px;font-size:14px;line-height:1.25} body.horiz .como{padding:5px 9px;margin-bottom:5px;font-size:13px;line-height:1.25}
@@ -106,7 +113,7 @@ legend{font-size:13px;font-weight:700;color:var(--oro);margin-bottom:4px}
   <div class="fila">
     <div class="marc" id="mJ"><b id="nJ">Jaz</b><span id="pJ">0</span></div>
     <div id="reloj">90</div>
-    <div class="marc" id="mZ"><b>Zoe</b><span id="pZ">0</span></div>
+    <div class="marc" id="mZ"><b>Isa</b><span id="pZ">0</span></div>
     <button class="ico" id="bPausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path stroke="none" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
     <button class="ico" id="bSon" aria-label="Silenciar"><svg viewBox="0 0 24 24"><path stroke="none" d="M3 9h4l5-5v16l-5-5H3z"/><path id="ondas" fill="none" stroke-width="2.4" stroke-linecap="round" d="M15.5 9q2 3 0 6M18.5 6.5q4 5.500 0 11"/></svg></button>
   </div>
@@ -116,7 +123,7 @@ legend{font-size:13px;font-weight:700;color:var(--oro);margin-bottom:4px}
 
 <section class="panel" id="menu"><div class="in">
   <h1>Bailando <br>por un <em>sueño</em></h1>
-  <p class="lema">Sos Jaz. Sumá más puntos que Zoe en 90 segundos y ganás.</p>
+  <p class="lema">Sos Jaz. Sumá más puntos que Isa en 90 segundos y ganás.</p>
   <div class="como">
     <svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="10" fill="#ffc94a"/><path d="M20 7 33 21h-7v12H14V21H7z" fill="#2a0a20"/></svg>
     <div><span class="solo-teclas">Apretá la flecha del teclado (o hacé clic) justo cuando llega arriba. Con 4 perfectas seguidas, <b>espacio</b>: ¡súper paso!</span><span class="solo-tactil">Tocá el botón de color justo cuando su flecha llega arriba. Con 4 perfectas seguidas, tocá <b>¡Súper paso!</b></span></div>
@@ -132,7 +139,7 @@ legend{font-size:13px;font-weight:700;color:var(--oro);margin-bottom:4px}
 
 <section class="panel" id="fin" hidden><div class="in">
   <h1 id="fRes"></h1>
-  <div class="pts"><div class="j">Jaz<b id="fJ">0</b></div><div class="z">Zoe<b id="fZ">0</b></div></div>
+  <div class="pts"><div class="j">Jaz<b id="fJ">0</b></div><div class="z">Isa<b id="fZ">0</b></div></div>
   <p id="fDet"></p>
   <button class="gran" id="bOtra">Bailar otra vez</button>
   <button class="sec" id="bMenu">Cambiar canción o dificultad</button>
@@ -143,6 +150,12 @@ legend{font-size:13px;font-weight:700;color:var(--oro);margin-bottom:4px}
   <button class="gran" id="bSeguir">Seguir bailando</button>
   <button class="sec" id="bSalir">Volver al inicio</button>
 </div></div>
+
+<section id="aviso" hidden role="alertdialog" aria-labelledby="aTit" aria-describedby="aTxt"><div>
+  <h2 id="aTit">¡Jaz quedó en trance!</h2>
+  <p id="aTxt">Isa hizo 4 perfectas seguidas. <b>Durante <span id="aSeg">15</span> segundos manejás a Diego</b>, el papá de Jaz, con las mismas flechas.</p>
+  <button class="gran" id="bDiego">¡Que entre Diego!</button>
+</div></section>
 
 <script>
 "use strict";
@@ -156,7 +169,8 @@ const CFG = {
   perfectosParaSuper: 4,    // perfectos seguidos que destraban el súper paso
   superDuracion: 5,         // segundos que Jaz baila sola
   tranceDuracion: 15,       // segundos que baila Diego
-  tranceEntre: [0.32, 0.48],// en qué tramo de la partida Zoe arranca sus 4 perfectos (0 = inicio, 1 = final)
+  avisoMinimo: 1,           // segundos que el aviso del trance queda sí o sí en pantalla
+  tranceEntre: [0.32, 0.48],// en qué tramo de la partida Isa arranca sus 4 perfectos (0 = inicio, 1 = final)
   desfaseAudio: 0,          // si las flechas se ven antes o después que la música, probá 0.05 o -0.05
 
   practica: {
@@ -165,8 +179,8 @@ const CFG = {
     flechasPorSegundo: [0.7, 1.4], // cantidad de flechas: al inicio y al final
     segundosEnPantalla: 2.2,// cuánto tarda la flecha en subir. Más grande = más lenta
     castigoVacio: 0,        // puntos que se pierden por apretar cuando no hay flecha
-    zoePerfecto: [0.10, 0.28], // probabilidad de que Zoe haga perfecto: al inicio y al final
-    zoeBien: 0.43,          // probabilidad de que Zoe haga bien (el resto, falla)
+    isaPerfecto: [0.10, 0.28], // probabilidad de que Isa haga perfecto: al inicio y al final
+    isaBien: 0.43,          // probabilidad de que Isa haga bien (el resto, falla)
     superPorSegundo: 420,   // puntos por segundo durante el súper paso
     superDescanso: 5        // segundos después del súper paso hasta poder juntar estrellas otra vez
   },
@@ -176,8 +190,8 @@ const CFG = {
     flechasPorSegundo: [1.6, 3.1],
     segundosEnPantalla: 1.35,
     castigoVacio: 30,
-    zoePerfecto: [0.64, 0.86],
-    zoeBien: 0.14,
+    isaPerfecto: [0.64, 0.86],
+    isaBien: 0.14,
     superPorSegundo: 680,
     superDescanso: 10
   }
@@ -350,7 +364,7 @@ const FX = {
   super() { nota("sawtooth", 60, 0, 0.5, 0.12, 96); [84, 88, 91, 96].forEach((m, i) => nota("square", m, 0.1 + i * 0.07, 0.25, 0.08)); FX.publico(0.8); },
   trance() { nota("sine", 86, 0, 0.9, 0.3, 50); nota("sine", 80, 0.1, 0.9, 0.2, 44); },
   diego() { fxRuido(0, 0.5, 0.25, "bandpass", 1200); [52, 55, 57, 64].forEach((m, i) => nota("sawtooth", m, 0.2 + i * 0.09, 0.2, 0.14)); FX.publico(1); },
-  zoe(i) { nota("sine", 76 + i * 3, 0, 0.2, 0.22); },
+  isa(i) { nota("sine", 76 + i * 3, 0, 0.2, 0.22); },
   gana() { [72, 76, 79, 84, 79, 84, 88].forEach((m, i) => { nota("square", m, i * 0.12, 0.3, 0.1); nota("triangle", m - 12, i * 0.12, 0.35, 0.2); }); FX.publico(2.4); },
   pierde() { [72, 71, 69, 64].forEach((m, i) => nota("triangle", m, i * 0.24, 0.42, 0.26)); },
   publico(d) { fxRuido(0, d, 0.2, "bandpass", 1500); for (let i = 0; i < 12; i++) fxRuido(azar(0, d * 0.7), 0.05, 0.13, "bandpass", azar(900, 2200)); }
@@ -380,9 +394,9 @@ const CAB = {
       fig(c, "M-28,-40C-18,-50 -4,-50 4,-48M12,-46C24,-44 32,-34 35,-26", null, "#6e4a35", 3);
       fig(c, "M-41,0C-46,12 -41,22 -44,32M41,0C46,8 42,18 45,26M-22,-56C-30,-62 -34,-60 -38,-62M22,-55C30,-62 36,-58 40,-62", null, "#3a241c", 2.5);
       circ(c, -39, 15, 3, "#fff", L, 1.5); circ(c, 39, 15, 3, "#fff", L, 1.5); } },
-  zoe: { piel:"#ffd9bf", ojo:"#2f7a4d", ceja:"#a84e1e", boca:"sonrisa", pecas:true,
-    atras(c) { [-1, 1].forEach(s => { circ(c, 34 * s, -46, 19, "#e2752d", L, 3.5); c.beginPath(); c.arc(34 * s, -46, 9, 0.5, 5); c.strokeStyle = "#b85118"; c.lineWidth = 3; c.stroke(); }); fig(c, "M-43,4C-52,-60 52,-60 43,4Z", "#e2752d", L); },
-    frente(c) { fig(c, "M-41,4C-49,-36 -26,-55 0,-55C26,-55 49,-36 41,4C38,-14 24,-28 0,-38C-24,-28 -38,-14 -41,4Z", "#e2752d", L); fig(c, "M0,-54V-39M-30,-34C-22,-42 -14,-46 -8,-48M30,-34C22,-42 14,-46 8,-48", null, "#b85118", 2.5);
+  isa: { piel:"#ffd9bf", ojo:"#6fc0e6", ceja:"#b98d42", boca:"sonrisa", pecas:true,
+    atras(c) { [-1, 1].forEach(s => { circ(c, 34 * s, -46, 19, "#f6d26c", L, 3.5); c.beginPath(); c.arc(34 * s, -46, 9, 0.5, 5); c.strokeStyle = "#c4923a"; c.lineWidth = 3; c.stroke(); }); fig(c, "M-43,4C-52,-60 52,-60 43,4Z", "#f6d26c", L); },
+    frente(c) { fig(c, "M-41,4C-49,-36 -26,-55 0,-55C26,-55 49,-36 41,4C38,-14 24,-28 0,-38C-24,-28 -38,-14 -41,4Z", "#f6d26c", L); fig(c, "M0,-54V-39M-30,-34C-22,-42 -14,-46 -8,-48M30,-34C22,-42 14,-46 8,-48", null, "#c4923a", 2.5);
       [-1, 1].forEach(s => elip(c, 27 * s, -36, 8, 4, s * 0.6, COL.turq, L, 2)); } },
   diego: { piel:"#dfa27c", ojo:"#33180f", ceja:"#21140f", gruesa:1, boca:"dientes", adulto:1,
     atras(c) { fig(c, "M-41,4C-48,-56 48,-56 41,4Z", "#231815", L); },
@@ -552,7 +566,7 @@ const CUERPO = {
     torso(c) { // collar de caracoles
       const pts = [[-11, -45, "#2fb7c6"], [-8, -40, "#ffe27a"], [-3.500, -36.500, "#ff7f8f"], [1.500, -36, "#7fe3c8"], [6.500, -38.500, "#fffdf2"], [10.500, -43, "#c9ec6a"]];
       fig(c, "M-13,-48C-8,-32 8,-32 13,-48", null, "#1f9fb0", 2.6); pts.forEach(p => circ(c, p[0], p[1], 3, p[2], L, 1.2)); } },
-  zoe:{ t:46, h:9, w:16, bu:21, bl:20, pm:27, pi:27, g:10.5, hs:0.82, hy:-33, short:"#1b7f86", zap:"#ffc94a", rem:"#2fd6c3", manga:"#2fd6c3", largo:0.62,
+  isa:{ t:46, h:9, w:16, bu:21, bl:20, pm:27, pi:27, g:10.5, hs:0.82, hy:-33, short:"#1b7f86", zap:"#ffc94a", rem:"#2fd6c3", manga:"#2fd6c3", largo:0.62,
     torso(c) { estrella(c, 0, -26, 10, 0, "#ffc94a", L, 2); } },
   diego:{ t:62, h:12, w:23, bu:29, bl:28, pm:37, pi:36, g:14, hs:0.84, hy:-36, short:"#3d5a80", zap:"#7a4322", rem:"#f6f1e6", manga:null, largo:0.72,
     torso(c) { fig(c, "M-15,-20C-14,-33 -3,-32 -4,-22C-2,-33 9,-32 8,-22C11,-30 17,-27 15,-20Z", "#ef7a35", "#b7501a", 1.5); fig(c, "M-9,-58C-6,-48 6,-48 9,-58", null, "#cfc6b2", 3); } }
@@ -644,7 +658,7 @@ function medir() {
   const S = V.S; V.u = Math.min(S.w / 650, S.h * 0.57 / 272);
   V.atras = S.y + 12 + 166 * V.u; V.frente = V.atras + 84 * V.u; V.piso = V.frente + 23 * V.u;
   V.pies = S.y + S.h - Math.max(38, S.h * 0.075); V.e = Math.min(S.h * 0.44 / 190, S.w * 0.38 / 150);
-  hacerSprites(); hacerTelon(); ubicarSuper();
+  hacerSprites(); hacerTelon(); ubicarSuper(); ubicarAviso();
 }
 function hacerSprites() {
   V.sprites = {}; const k = V.u * V.dpr, w = Math.ceil(130 * k), h = Math.ceil(168 * k);
@@ -662,9 +676,9 @@ function ubicarSuper() { const s = $("super"); if (!V.F) return; const x = V.S.x
 /* =====================================================================
    PARTIDA
    ===================================================================== */
-let estado = "menu";  // menu | cuenta | juego | pausa | cierre | fin
+let estado = "menu";  // menu | cuenta | juego | aviso | pausa | cierre | fin
 let G = null, D = null, dif = "practica", cancionSel = -1, reloj0 = 0;
-const jaz = crearBailarin("jaz", PASOS_NENA), zoe = crearBailarin("zoe", PASOS_NENA), diego = crearBailarin("diego", PASOS_DIEGO);
+const jaz = crearBailarin("jaz", PASOS_NENA), isa = crearBailarin("isa", PASOS_NENA), diego = crearBailarin("diego", PASOS_DIEGO);
 let chispas = [], carteles = [];
 const CLAVE = "bailando-por-un-sueno-record";
 let records = { practica: 0, sueno: 0 };
@@ -690,7 +704,7 @@ function nuevaPartida() {
   G = { S, t: -3, flechas: armarFlechas(S, D), pJ: 0, pZ: 0, vJ: 0, vZ: 0, racha: 0, superListo: false, superHasta: -99, descansoHasta: -99, supers: 0,
     zRacha: 0, zPlan: CFG.duracion * azar(CFG.tranceEntre[0], CFG.tranceEntre[1]), zHecho: false, tranceIni: -1, tranceHasta: -1, lider: 0,
     perfectos: 0, bienes: 0, fallos: 0, ancla: null, lat: 0, paso: 0, cuentaVista: 4, juicio: null, golpe: [0, 0, 0, 0], sacude: 0, destello: 0, giro: 0, fuegoT: 0, fin: 0 };
-  [jaz, zoe, diego].forEach(b => { b.mov = null; b.movT = 9; b.estrellaT = b.uyT = b.salto = 0; b.pose = RITMO_A.slice(); });
+  [jaz, isa, diego].forEach(b => { b.mov = null; b.movT = 9; b.estrellaT = b.uyT = b.salto = 0; b.pose = RITMO_A.slice(); });
   chispas = []; carteles = [];
 }
 const enSuper = () => G.t < G.superHasta, enTrance = () => G.tranceIni >= 0 && G.t < G.tranceHasta;
@@ -736,21 +750,34 @@ function activarSuper() {
   G.superListo = false; G.racha = 0; G.supers++; G.superHasta = G.t + CFG.superDuracion; G.descansoHasta = G.superHasta + D.superDescanso; G.giro = 0; $("super").hidden = true;
   G.flechas.forEach(f => { if (!f.j && f.t < G.superHasta + 0.7) f.j = -2; }); cartel("¡Súper paso!", COL.oro, 1.5, 1.2); FX.super();
 }
-/* ---- Zoe ---- */
-function juegaZoe(f) {
-  const k = clamp(G.t / CFG.duracion, 0, 1), planea = !G.zHecho && G.t >= G.zPlan; let pp = mix(D.zoePerfecto[0], D.zoePerfecto[1], k), r = Math.random();
-  if (dif === "practica" && G.pZ > G.pJ + 700) pp *= 0.4;   // en Práctica, Zoe afloja si te saca ventaja
+/* ---- Isa ---- */
+function juegaIsa(f) {
+  const k = clamp(G.t / CFG.duracion, 0, 1), planea = !G.zHecho && G.t >= G.zPlan; let pp = mix(D.isaPerfecto[0], D.isaPerfecto[1], k), r = Math.random();
+  if (dif === "practica" && G.pZ > G.pJ + 700) pp *= 0.4;   // en Práctica, Isa afloja si te saca ventaja
   if (planea) r = 0; else if (!G.zHecho && G.zRacha >= 3) r = Math.max(r, pp + 0.001);
-  if (r < pp) { f.z = 2; sumar("pZ", CFG.puntosBien * CFG.multiplicaPerfecto); zoe.estrellaT = 0.6; if (!G.zHecho) { G.zRacha++; if (planea) FX.zoe(G.zRacha); } }
-  else if (r < pp + D.zoeBien) { f.z = 1; sumar("pZ", CFG.puntosBien); if (!planea) G.zRacha = 0; }
-  else { f.z = -1; zoe.uyT = 0.4; if (!planea) G.zRacha = 0; }
-  if (f.z > 0) hacerPaso(zoe, f.d);
-  if (planea && G.zRacha === 2) cartel("¡Ojo! Zoe va por 4 perfectos", COL.turq, 1.4, 0.72);
+  if (r < pp) { f.z = 2; sumar("pZ", CFG.puntosBien * CFG.multiplicaPerfecto); isa.estrellaT = 0.6; if (!G.zHecho) { G.zRacha++; if (planea) FX.isa(G.zRacha); } }
+  else if (r < pp + D.isaBien) { f.z = 1; sumar("pZ", CFG.puntosBien); if (!planea) G.zRacha = 0; }
+  else { f.z = -1; isa.uyT = 0.4; if (!planea) G.zRacha = 0; }
+  if (f.z > 0) hacerPaso(isa, f.d);
+  if (planea && G.zRacha === 2) cartel("¡Ojo! Isa va por 4 perfectos", COL.turq, 1.4, 0.72);
 }
 function entrarTrance() {
   G.zHecho = true; G.zRacha = 0; G.tranceIni = G.t; G.tranceHasta = G.t + CFG.tranceDuracion; if (!G.superListo) G.racha = 0; $("super").hidden = true;
-  G.flechas.forEach(f => { if (f.t > G.t && f.t < G.t + 1.7) { if (!f.j) f.j = -2; if (!f.z) f.z = -2; } });
-  cartel("¡Jaz quedó en trance! Entra Diego", COL.oro, 2, 0.7); FX.trance(); FX.diego(); diego.mov = null; $("nJ").textContent = "Diego";
+  G.flechas.forEach(f => { if (f.t < G.t + 1.7) { if (!f.j) f.j = -2; if (!f.z) f.z = -2; } });
+  carteles = []; diego.mov = null; FX.trance();
+  // la partida se congela hasta que el jugador lee el aviso y toca el botón
+  estado = "aviso"; G.ancla = null; if (AC) nuevoBus(AC);
+  $("aSeg").textContent = CFG.tranceDuracion; $("aviso").hidden = false; ubicarAviso();
+  const b = $("bDiego"), esta = G; b.disabled = true;   // un instante bloqueado, para que un toque de baile no lo cierre sin querer
+  setTimeout(() => { if (estado === "aviso" && G === esta) { b.disabled = false; b.focus({ preventScroll: true }); } }, CFG.avisoMinimo * 1000);
+}
+function entraDiego() {
+  if (estado !== "aviso") return; audioListo(); $("aviso").hidden = true; soltarFoco();
+  G.reanuda = 3; estado = "cuenta"; cartel("¡Entra Diego!", COL.oro, 2.6, 1); FX.diego();
+}
+function ubicarAviso() {
+  if (!V.F) return; const a = $("aviso").style, vert = document.body.classList.contains("vert");
+  a.top = V.F.y + "px"; a.left = "0"; a.bottom = "0"; a.width = vert ? "100%" : Math.max(V.S.x, 290) + "px";
 }
 function salirTrance() {
   G.tranceIni = -1; $("nJ").textContent = "Jaz"; cartel("¡Volvió Jaz!", COL.rosa, 1.3, 1); FX.estrellas(); if (G.superListo) { $("super").hidden = false; ubicarSuper(); }
@@ -759,7 +786,7 @@ function salirTrance() {
 /* lógica pura de la partida: no dibuja nada */
 function logica(dt) {
   const t = G.t;
-  for (const f of G.flechas) { if (f.t > t + 0.01) break; if (!f.z && f.t <= t) juegaZoe(f); if (!f.j && t > f.t + D.ventanaBien) fallar(f); }
+  for (const f of G.flechas) { if (f.t > t + 0.01) break; if (!f.z && f.t <= t) juegaIsa(f); if (!f.j && t > f.t + D.ventanaBien) fallar(f); }
   if (enSuper()) { sumar("pJ", D.superPorSegundo * dt); G.giro += dt; }
   if (!G.zHecho && G.zRacha >= 4 && !enSuper()) entrarTrance();
   if (G.tranceIni >= 0 && t >= G.tranceHasta) salirTrance();
@@ -769,7 +796,7 @@ function terminar() {
   estado = "cierre"; G.fin = 0; $("super").hidden = true; $("nJ").textContent = "Jaz"; G.tranceIni = -1; G.superHasta = -99; G.pJ = Math.round(G.pJ / 10) * 10; G.pZ = Math.round(G.pZ);
   if (AC) nuevoBus(AC); G.res = G.pJ > G.pZ ? 1 : G.pJ < G.pZ ? -1 : 0; G.record = G.pJ > records[dif];
   if (G.record) { records[dif] = G.pJ; try { localStorage.setItem(CLAVE, JSON.stringify(records)); } catch (e) {} }
-  cartel(G.res > 0 ? "¡Ganó Jaz!" : G.res < 0 ? "Ganó Zoe" : "¡Empate!", G.res < 0 ? COL.turq : COL.oro, 9, 1.25); if (G.res >= 0) FX.gana(); else FX.pierde();
+  cartel(G.res > 0 ? "¡Ganó Jaz!" : G.res < 0 ? "Ganó Isa" : "¡Empate!", G.res < 0 ? COL.turq : COL.oro, 9, 1.25); if (G.res >= 0) FX.gana(); else FX.pierde();
 }
 
 /* =====================================================================
@@ -787,11 +814,11 @@ function dibujarSala(c, pulso) {
   const fila = (lista, y, desf, yNom) => {
     const paso = 104 * u, x0 = S.x + S.w / 2 - (lista.length - 1) * paso / 2;
     lista.forEach(([id, nom], i) => {
-      const x = x0 + i * paso, fuera = id === "diego" && diegoVisible(); if (!V.asiento && id === "diego" || id === "diego") V.asiento = { x, y };
+      const x = x0 + i * paso, fuera = id === "diego" && diegoEnPista(); if (!V.asiento && id === "diego" || id === "diego") V.asiento = { x, y };
       if (!fuera) { const arriba = (Math.floor(pulso * (alegria > 0.6 ? 2 : 1) + i * 0.5 + desf) % 4 === 0) || (alegria > 0.6 && (Math.floor(pulso * 2) + i) % 2 === 0); const sp = V.sprites[id][arriba ? 1 : 0]; const salto = calma ? 0 : Math.abs(Math.sin((pulso + i * 0.13) * Math.PI)) * 5 * u * (1 + alegria); c.drawImage(sp, x - 65 * u, y - 158 * u - salto, sp.width / V.dpr, sp.height / V.dpr); }
     });
     c.fillStyle = "#4a1437"; c.fillRect(S.x, y - 2 * u, S.w, 24 * u); c.fillStyle = COL.oro; c.fillRect(S.x, y - 4 * u, S.w, Math.max(2, 3.5 * u));
-    if (u > 0.4) { c.fillStyle = COL.crema; const tf = Math.max(9, 14 * u); c.font = `700 ${tf}px "Trebuchet MS","Segoe UI",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; lista.forEach(([id, nom], i) => c.fillText(id === "diego" && diegoVisible() ? "¡Ya vuelvo!" : nom, x0 + i * paso, yNom)); }
+    if (u > 0.4) { c.fillStyle = COL.crema; const tf = Math.max(9, 14 * u); c.font = `700 ${tf}px "Trebuchet MS","Segoe UI",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; lista.forEach(([id, nom], i) => c.fillText(id === "diego" && diegoEnPista() ? "¡Ya vuelvo!" : nom, x0 + i * paso, yNom)); }
   };
   fila(FILA_ATRAS, V.atras, 0, S.y + 12 + 9 * u); c.fillStyle = "#360d29"; c.fillRect(S.x, V.atras + 21 * u, S.w, V.frente - V.atras); fila(FILA_FRENTE, V.frente, 1.5, V.frente + 10.5 * u);
   // pista con baldosas de luz
@@ -806,7 +833,8 @@ function foco(c, x, y, fuerza, col) {
   const S = V.S, w = 92 * V.e, g = c.createLinearGradient(0, S.y, 0, y); g.addColorStop(0, `rgba(${col},${0.02 + 0.14 * fuerza})`); g.addColorStop(1, `rgba(${col},${0.04 + 0.26 * fuerza})`);
   c.fillStyle = g; c.beginPath(); c.moveTo(x - 9, S.y); c.lineTo(x + 9, S.y); c.lineTo(x + w, y); c.lineTo(x - w, y); c.closePath(); c.fill(); elip(c, x, y, w, w * 0.2, 0, `rgba(${col},${0.12 + 0.5 * fuerza})`);
 }
-function diegoVisible() { return !!G && G.tranceIni >= 0 && (estado === "juego" || estado === "pausa" || estado === "cuenta"); }
+function diegoVisible() { return !!G && G.tranceIni >= 0 && (estado === "juego" || estado === "pausa" || estado === "cuenta" || estado === "aviso"); }
+function diegoEnPista() { return diegoVisible() && G.t - G.tranceIni >= 0.3; }
 function estrellitas(c, x, n, col) { const y = V.S.y + V.S.h - 20, r = clamp(V.S.w * 0.022, 8, 13); for (let i = 0; i < 4; i++) estrella(c, x + (i - 1.5) * r * 2.3, y, r, 0, i < n ? col : "rgba(42,10,32,.75)", i < n ? L : "rgba(255,243,220,.6)", 2); }
 function dibujarEscena(c, dt, pulso) {
   const S = V.S; dibujarSala(c, pulso);
@@ -814,17 +842,17 @@ function dibujarEscena(c, dt, pulso) {
   c.save(); c.beginPath(); c.rect(S.x, S.y, S.w, S.h); c.clip();
   foco(c, xJ, y, clamp(0.35 + lid * 0.65, 0, 1), "255,205,225"); foco(c, xZ, y, clamp(0.35 - lid * 0.65, 0, 1), "190,255,245");
   const cierre = (estado === "cierre" || estado === "fin") && G, trance = diegoVisible(), sup = G && estado !== "menu" && !cierre && enSuper();
-  // Zoe
+  // Isa
   const parado = estado === "pausa" ? 0 : dt;
-  animar(zoe, parado, pulso, cierre ? (G.res <= 0 ? (Math.floor(pulso) % 2 ? POSE_GANA : RITMO_B) : POSE_APLAUDE) : null);
-  dibujarBailarin(c, zoe, xZ, y, e, { ojos: cierre && G.res <= 0 ? "feliz" : null });
+  animar(isa, parado, pulso, cierre ? (G.res <= 0 ? (Math.floor(pulso) % 2 ? POSE_GANA : RITMO_B) : POSE_APLAUDE) : null);
+  dibujarBailarin(c, isa, xZ, y, e, { ojos: cierre && G.res <= 0 ? "feliz" : null });
   // Jaz
   if (trance) {
     const tr = G.t - G.tranceIni, falta = G.tranceHasta - G.t, k = Math.min(clamp(tr / 0.6, 0, 1), clamp(falta / 0.5, 0, 1));
     animar(jaz, parado, pulso, POSE_TRANCE); dibujarBailarin(c, jaz, mix(xJ, S.x + S.w * 0.5, k) + (calma ? 0 : Math.sin(ahoraS * 2) * 5 * k), mix(y, y - S.h * 0.09, k), e * mix(1, 0.82, k), { ojos: "espiral", boca: "uy", mareo: true });
     animar(diego, parado, pulso, null);
     const v = Math.min(clamp((tr - 0.35) / 0.6, 0, 1), clamp(falta / 0.55, 0, 1)), as = V.asiento, ed = e * 0.93;
-    const dx = mix(as.x, xJ, v), dy = mix(as.y + 40 * V.u, y, v) - Math.sin(v * Math.PI) * S.h * 0.16; diego.enAire = v < 1; dibujarBailarin(c, diego, dx, dy, mix(V.u * 1.05, ed, v), v < 1 ? { trompo: calma ? 0 : v * PI2 } : diego.mov && diego.mov.p === D_IZQ[1].p && diego.movT < 0.5 && !calma ? { trompo: diego.movT / 0.5 * PI2 } : {});
+    const dx = mix(as.x, xJ, v), dy = mix(as.y + 40 * V.u, y, v) - Math.sin(v * Math.PI) * S.h * 0.16; if (diegoEnPista()) dibujarBailarin(c, diego, dx, dy, mix(V.u * 1.05, ed, v), v < 1 ? { trompo: calma ? 0 : v * PI2 } : diego.mov && diego.mov.p === D_IZQ[1].p && diego.movT < 0.5 && !calma ? { trompo: diego.movT / 0.5 * PI2 } : {});
   } else if (sup) {
     // súper paso: trompo, medialuna y salto con estrellas
     const g = G.giro, f = g % 1.7; let op = { ojos: "estrella", boca: "abierta" }, pose = POSE_GANA;
@@ -835,12 +863,12 @@ function dibujarEscena(c, dt, pulso) {
     animar(jaz, parado, pulso, cierre ? (G.res >= 0 ? (Math.floor(pulso * 2) % 2 ? POSE_GANA : N_ARR[1].p) : POSE_APLAUDE) : null);
     if (cierre && G.res >= 0 && !calma) jaz.salto = Math.abs(Math.sin(pulso * Math.PI)) * 20; dibujarBailarin(c, jaz, xJ, y, e, { ojos: cierre && G.res >= 0 ? "estrella" : null, boca: cierre && G.res >= 0 ? "abierta" : null });
   }
-  if (estado === "menu") { // en el inicio Jaz y Zoe muestran sus pasos
-    V.menuT = (V.menuT || 0) + dt; if (V.menuT > 0.95) { V.menuT = 0; const d = Math.random() * 4 | 0; hacerPaso(jaz, d); if (Math.random() < 0.7) hacerPaso(zoe, d); if (Math.random() < 0.35) jaz.estrellaT = 1; }
+  if (estado === "menu") { // en el inicio Jaz y Isa muestran sus pasos
+    V.menuT = (V.menuT || 0) + dt; if (V.menuT > 0.95) { V.menuT = 0; const d = Math.random() * 4 | 0; hacerPaso(jaz, d); if (Math.random() < 0.7) hacerPaso(isa, d); if (Math.random() < 0.35) jaz.estrellaT = 1; }
   }
   // destello del perfecto
   if (G && G.destello > 0 && !calma && !cierre) { const k = G.destello, cy = y - 95 * e, R = (60 + 90 * (1 - k)) * e * 1.3; c.save(); c.translate(xJ, cy); c.rotate((1 - k) * 0.7); c.globalAlpha = k * 0.85; c.strokeStyle = "#fff1b8"; c.lineCap = "round"; for (let i = 0; i < 12; i++) { c.rotate(PI2 / 12); c.lineWidth = (i % 2 ? 3 : 6) * e; c.beginPath(); c.moveTo(0, -R * 0.72); c.lineTo(0, -R * (i % 2 ? 1 : 1.2)); c.stroke(); } c.restore(); }
-  if (G && ["juego", "pausa", "cuenta"].includes(estado)) { if (!G.superListo && !trance && !sup) { const desc = G.t < G.descansoHasta; if (!desc) estrellitas(c, xJ, G.racha, COL.oro); } if (!G.zHecho) estrellitas(c, xZ, G.zRacha, COL.turq); }
+  if (G && ["juego", "pausa", "cuenta", "aviso"].includes(estado)) { if (!G.superListo && !trance && !sup) { const desc = G.t < G.descansoHasta; if (!desc) estrellitas(c, xJ, G.racha, COL.oro); } if (!G.zHecho) estrellitas(c, xZ, G.zRacha, COL.turq); }
   for (const p of chispas) { c.globalAlpha = clamp(1 - p.t / p.s, 0, 1); if (p.conf) { c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = p.c; c.fillRect(-p.r * 0.7, -p.r * 0.4, p.r * 1.4, p.r * 0.8); c.restore(); } else estrella(c, p.x, p.y, p.r, p.a, p.c); } c.globalAlpha = 1;
   // carteles
   carteles.forEach(k => { const z = calma ? 1 : Math.min(1, 0.6 + k.t * 5), al = clamp((k.s - k.t) * 4, 0, 1); c.globalAlpha = al; const tam = clamp(S.w * 0.085, 22, 58) * k.tam; if (!(estado === "fin")) texto(c, k.txt, S.x + S.w / 2, S.y + S.h * 0.17, tam * z, k.col, "center", S.w * 0.94); c.globalAlpha = 1; });
@@ -887,7 +915,7 @@ function cuadro(ms) {
     if ((estado === "cierre" || estado === "fin") && G.res >= 0 && !calma && chispas.length < 90 && Math.random() < dt * 28) chispas.push({ x: V.S.x + azar(0, V.S.w), y: V.S.y - 8, vx: azar(-30, 30), vy: azar(50, 130), t: 0, s: 4, r: azar(5, 9), a: azar(0, 6), c: elegir([COL.oro, COL.rosa, COL.turq, "#fff"]), g: 25, conf: 1 });
   }
   if (estado !== "pausa") { chispas.forEach(p => { p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += dt * 4; }); chispas = chispas.filter(p => p.t < p.s && p.y < V.H + 20); carteles.forEach(k => { k.t += dt; }); carteles = carteles.filter(k => k.t < k.s); }
-  const pulso = G && ["juego", "pausa", "cuenta"].includes(estado) ? Math.max(0, G.t + 6) * G.S.bpm / 60 : ahoraS * 1.8;
+  const pulso = G && ["juego", "pausa", "cuenta", "aviso"].includes(estado) ? Math.max(0, G.t + 6) * G.S.bpm / 60 : ahoraS * 1.8;
   ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); ctx.fillStyle = COL.noche; ctx.fillRect(0, 0, V.W, V.H);
   if (G && G.sacude > 0 && !calma) ctx.translate(Math.sin(ahoraS * 90) * 4 * G.sacude, 0);
   dibujarEscena(ctx, dt, pulso); if (G && V.F) { dibujarFlechas(ctx); pintarHud(); }
@@ -899,10 +927,10 @@ function cuadro(ms) {
 const ver = (menu, fin, pausa) => { $("menu").hidden = !menu; $("fin").hidden = !fin; $("pausa").hidden = !pausa; $("hud").hidden = menu || fin; };
 function soltarFoco() { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); }
 function jugar() { audioListo(); nuevaPartida(); estado = "juego"; ver(0, 0, 0); $("super").hidden = true; $("nJ").textContent = "Jaz"; hudPrev = ""; soltarFoco(); medir(); }
-function irMenu() { estado = "menu"; if (AC) nuevoBus(AC); G = null; chispas = []; carteles = []; $("super").hidden = true; [jaz, zoe].forEach(b => { b.estrellaT = b.uyT = 0; }); ver(1, 0, 0); textoRecord(); medir(); }
+function irMenu() { estado = "menu"; if (AC) nuevoBus(AC); G = null; chispas = []; carteles = []; $("super").hidden = true; [jaz, isa].forEach(b => { b.estrellaT = b.uyT = 0; }); ver(1, 0, 0); textoRecord(); medir(); }
 function mostrarFin() {
   estado = "fin"; const dm = Math.abs(G.pJ - G.pZ);
-  $("fRes").textContent = G.res > 0 ? "¡Ganó Jaz!" : G.res < 0 ? "Esta vez ganó Zoe" : "¡Empate!"; $("fJ").textContent = miles(G.pJ); $("fZ").textContent = miles(G.pZ);
+  $("fRes").textContent = G.res > 0 ? "¡Ganó Jaz!" : G.res < 0 ? "Esta vez ganó Isa" : "¡Empate!"; $("fJ").textContent = miles(G.pJ); $("fZ").textContent = miles(G.pZ);
   const tot = G.perfectos + G.bienes + G.fallos, pie = G.res < 0 ? (dm < 1500 ? "¡Estuviste ahí nomás! " : "La familia pide revancha. ") : G.res > 0 ? "La tribuna está de fiesta. " : "Hay que desempatar. ";
   $("fDet").textContent = pie + `Perfectas: ${G.perfectos} de ${tot}. ` + (G.record ? "¡Nuevo récord: " + miles(G.pJ) + "!" : "Récord: " + miles(records[dif]) + "."); ver(0, 1, 0); medir(); $("bOtra").focus({ preventScroll: true });
 }
@@ -914,7 +942,7 @@ function textoRecord() { const r = records[dif]; $("recMenu").textContent = r ? 
 $("canciones").innerHTML = [["-1", "Sorpresa", "Al azar"]].concat(CANCIONES.map((s, i) => [String(i), s.nombre, s.estilo])).map((o, i) => `<label><input type="radio" name="can" value="${o[0]}"${i ? "" : " checked"}><span>${o[1]}<small>${o[2]}</small></span></label>`).join("");
 document.querySelectorAll("input[name=dif]").forEach(i => i.addEventListener("change", () => { dif = i.value; textoRecord(); }));
 document.querySelectorAll("input[name=can]").forEach(i => i.addEventListener("change", () => { cancionSel = +i.value; }));
-$("bJugar").onclick = jugar; $("bOtra").onclick = jugar; $("bMenu").onclick = irMenu; $("bSalir").onclick = irMenu; $("bSeguir").onclick = seguir;
+$("bJugar").onclick = jugar; $("bOtra").onclick = jugar; $("bMenu").onclick = irMenu; $("bSalir").onclick = irMenu; $("bSeguir").onclick = seguir; $("bDiego").onclick = entraDiego;
 $("bPausa").onclick = () => { soltarFoco(); pausar(); }; $("bSon").onclick = () => { silenciar(); soltarFoco(); };
 $("super").addEventListener("pointerdown", e => { e.preventDefault(); activarSuper(); });
 

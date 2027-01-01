@@ -39,17 +39,18 @@ Each level can also be played on its own:
 
 ### Other games
 
-These two are not part of the party page:
+These three are not part of the party page:
 
 - [**Penal para Boca**](https://naipes0787.github.io/christmas-2026/penal-para-boca.html): you are Isi, in a penalty shootout against your dad, Diego. Time your shots, and watch his eyes to guess where he will kick. It has two stadiums and two difficulty levels.
 - [**Bailando por un sueño**](https://naipes0787.github.io/christmas-2026/bailando.html): a rhythm game where you are Jaz, competing against Isa. Hit the arrows on the beat and outscore Isa in 90 seconds. It has three songs and two difficulty levels.
+- [**Mano a Mente**](https://naipes0787.github.io/christmas-2026/mano-a-mente.html): a trivia board game for two. Roll the die, answer a question from the category you land on, and reach the finish first. If you miss, your rival can steal the question. Play on two phones by sharing a room link, or take turns on one. It has three difficulty levels.
 
 ## Play offline
 
-Download the repository (**Code > Download ZIP**), unzip it and double-click any `.html` file. Each one is self-contained, so there is nothing to build and no internet connection is needed.
+Download the repository (**Code > Download ZIP**), unzip it and double-click any `.html` file. Each one is self-contained, so there is nothing to build and no internet connection is needed. The one exception is Mano a Mente on two phones, which needs internet to connect the players; on a single phone it works offline.
 
 ## Change a game
 
-Each game is a single file with its HTML, CSS and JavaScript. To adjust the difficulty, look for the `CFG` object in the script, which holds values such as time, lives and points.
+Each game is a single file with its HTML, CSS and JavaScript. To adjust the difficulty, look for the `CFG` object in the script, which holds values such as time, lives and points. Mano a Mente has no `CFG`: its questions are in the `PREGUNTAS` section of the script and its rules are in `REGLAS`.
 
 **The party page has its own copy of the six levels**, stored in the `NIVELES` list inside `index.html`. Editing `lancha-loca.html`, for example, changes only the standalone game. To change the party version, update its copy in `index.html` too, and keep the small script at the top of that copy, which reports the score to the party page.

@@ -13,7 +13,7 @@ html{background:var(--felt)}
 body{margin:0;min-height:100dvh;background:var(--felt);color:#fff;font:500 16px/1.4 ui-rounded,"SF Pro Rounded",Nunito,Roboto,system-ui,sans-serif;
  padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));touch-action:manipulation}
 main{max-width:460px;margin:auto}
-h1{font-size:52px;line-height:.95;letter-spacing:-.03em;font-weight:900;margin:7vh 0 12px}
+h1{font-size:52px;line-height:.95;letter-spacing:-.03em;font-weight:900;margin:4vh 0 12px}
 h1 i{font-style:normal;color:var(--p1)}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;touch-action:manipulation}
@@ -39,10 +39,18 @@ li{margin:6px 0}ul{padding-left:20px;margin:0}
 .pl b span{overflow:hidden;text-overflow:ellipsis}
 .pl b::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
 .pl small{color:var(--dim);display:block;font-size:13px}
-.board{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;background:var(--felt2);padding:8px;border-radius:18px}
-.t{aspect-ratio:1;border-radius:11px;background:var(--c);display:grid;place-items:center;font-size:22px;position:relative}
-.t.sp::after{content:attr(data-s);position:absolute;right:-4px;top:-5px;font-size:12px;font-weight:900;background:#fff;color:#22302e;border-radius:9px;min-width:20px;height:20px;padding:0 3px;display:grid;place-items:center}
-.t.end{background:#fff;color:#22302e;font-size:12px;font-weight:900}
+.board{--g:14px;--h:24px;position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:var(--h) var(--g);background:var(--felt2);padding:10px;border-radius:18px}
+.t{aspect-ratio:1;border-radius:11px;background:var(--c);display:grid;place-items:center;font-size:21px;position:relative}
+.t.sp::after{content:attr(data-s);position:absolute;right:-3px;top:-4px;z-index:1;font-size:11px;font-weight:900;background:#fff;color:#22302e;border-radius:9px;width:18px;height:18px;display:grid;place-items:center}
+.ar{position:absolute;background:#f3e6c8;display:grid;place-items:center}
+.ar svg{width:12px;height:12px;display:block}
+.ar.r,.ar.l{width:var(--g);height:20px;top:calc(50% - 10px)}.ar.r{left:100%}.ar.l{right:100%}.ar.l svg{transform:rotate(180deg)}
+.ar.u{height:var(--h);width:20px;left:calc(50% - 10px);bottom:100%}.ar.u svg{transform:rotate(-90deg)}
+fieldset{border:0;padding:0;margin:18px 0}legend{font-weight:700;padding:0;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--felt2);border:2px solid #3c7c74;border-radius:14px;padding:4px}
+.seg label{margin:0;position:relative}.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:44px;border-radius:10px}.seg :checked+span{background:#fff8ea;color:var(--ink)}.seg :focus-visible+span{outline:3px solid #fff}
+.t.end{background:#fff;color:#22302e;font-size:11px;font-weight:900}
 .tok{position:absolute;width:30px;height:38px;transition:left .17s linear,top .17s linear;filter:drop-shadow(0 2px 2px #0009);z-index:2}
 .tok text{font-weight:900;font-size:13px;fill:#22302e;text-anchor:middle}
 #panel{text-align:center;padding:14px 0}
@@ -256,7 +264,251 @@ En el truco argentino, ¿cuál es la carta más alta?|As de espadas|As de bastos
 ¿De quién es el disco Thriller?|Michael Jackson|Prince|Stevie Wonder|Lionel Richie
 ¿Quién dirigió y protagonizó La vida es bella?|Roberto Benigni|Nanni Moretti|Massimo Troisi|Vittorio Gassman`}
 ];
-const Q=[];CATS.forEach((c,k)=>c.q.trim().split("\n").forEach(l=>{const p=l.split("|");Q.push({c:k,t:p[0],o:p.slice(1)})}));
+/* Bancos fácil (F) y difícil (D), en el mismo orden de categorías que CATS */
+const F=[`
+¿Cuál es la capital de Francia?|París|Lyon|Marsella|Niza
+¿Qué país tiene forma de bota?|Italia|Grecia|Portugal|Croacia
+¿Qué océano separa Europa de América?|Atlántico|Pacífico|Índico|Ártico
+¿Cuál es el país más grande del mundo?|Rusia|Canadá|China|Brasil
+¿Cuál es la capital de Uruguay?|Montevideo|Punta del Este|Salto|Colonia
+¿Cuál es la montaña más alta sobre el nivel del mar?|Everest|K2|Aconcagua|Mont Blanc
+¿Qué idioma se habla en Brasil?|Portugués|Español|Inglés|Francés
+¿En qué ciudad está el Coliseo?|Roma|Milán|Atenas|Nápoles
+¿Cuál es la capital de España?|Madrid|Barcelona|Sevilla|Valencia
+¿Qué río atraviesa Egipto?|Nilo|Amazonas|Danubio|Ganges
+¿En qué país viven canguros y koalas en libertad?|Australia|Sudáfrica|India|Brasil
+¿En qué ciudad está la Estatua de la Libertad?|Nueva York|Washington|Boston|Chicago
+¿De qué país es capital Tokio?|Japón|China|Corea del Sur|Vietnam
+¿Cuál es la capital de Argentina?|Buenos Aires|Córdoba|Rosario|La Plata
+¿Qué país comparte la península ibérica con España?|Portugal|Italia|Marruecos|Bélgica
+¿Entre Argentina y qué país están las cataratas del Iguazú?|Brasil|Chile|Uruguay|Bolivia
+¿A qué país pertenecen las islas Canarias?|España|Portugal|Italia|Grecia
+¿En qué ciudad está el Big Ben?|Londres|Dublín|Edimburgo|Mánchester
+¿En qué país están las pirámides de Guiza?|Egipto|México|Perú|Irak
+¿Cuál es la capital de Alemania?|Berlín|Múnich|Hamburgo|Fráncfort`,`
+¿Quién llegó a América en 1492?|Cristóbal Colón|Hernán Cortés|Marco Polo|Américo Vespucio
+¿En qué año terminó la Segunda Guerra Mundial?|1945|1939|1918|1950
+¿En qué civilización gobernaban los faraones?|Egipcia|Griega|Romana|Azteca
+¿Quién fue la primera persona en pisar la Luna?|Neil Armstrong|Yuri Gagarin|Buzz Aldrin|John Glenn
+¿Qué civilización hablaba latín?|La romana|La griega|La egipcia|La vikinga
+¿Quién fue el primer presidente de Estados Unidos?|George Washington|Abraham Lincoln|Thomas Jefferson|John F. Kennedy
+¿Qué guerra empezó en 1914?|La Primera Guerra Mundial|La Segunda Guerra Mundial|La guerra de Vietnam|La guerra de Corea
+¿Qué país gobernó Napoleón?|Francia|Rusia|Inglaterra|Alemania
+¿De qué región de Europa venían los vikingos?|Escandinavia|Los Balcanes|La península itálica|La península ibérica
+¿Qué día celebra Argentina su independencia?|9 de julio|25 de mayo|12 de octubre|20 de junio
+¿En qué país actual vivían los aztecas?|México|Perú|Argentina|Chile
+¿Contra qué chocó el Titanic?|Un iceberg|Otro barco|Una ballena|Un faro
+¿Quiénes luchaban en el Coliseo romano?|Gladiadores|Samuráis|Caballeros medievales|Mosqueteros
+¿En qué país nació el Che Guevara?|Argentina|Cuba|Bolivia|México
+¿Qué país lideró Gandhi hacia la independencia?|India|China|Egipto|Turquía
+¿Quién escribió un diario escondida de los nazis en Ámsterdam?|Ana Frank|Marie Curie|Virginia Woolf|Edith Piaf
+¿Qué país construyó la Gran Muralla?|China|Japón|India|Mongolia
+¿Qué muro dividió una capital europea hasta 1989?|El de Berlín|El de Viena|El de Praga|El de Roma
+¿Cómo se llamaban los guerreros nobles de Japón?|Samuráis|Vikingos|Espartanos|Húsares
+¿Quién gobernó la Alemania nazi?|Adolf Hitler|Benito Mussolini|Iósif Stalin|Winston Churchill`,`
+¿Quién pintó La Gioconda?|Leonardo da Vinci|Miguel Ángel|Rafael|Pablo Picasso
+¿Quién escribió Don Quijote de la Mancha?|Miguel de Cervantes|Lope de Vega|Federico García Lorca|Gabriel García Márquez
+¿Quién escribió Romeo y Julieta?|William Shakespeare|Charles Dickens|Oscar Wilde|Victor Hugo
+¿Quién pintó el Guernica?|Pablo Picasso|Salvador Dalí|Joan Miró|Francisco de Goya
+¿Qué torre italiana es famosa por estar inclinada?|La de Pisa|La de Milán|La de Venecia|La de Turín
+¿De qué país era Frida Kahlo?|México|España|Argentina|Cuba
+¿Qué color sale al mezclar pintura azul y amarilla?|Verde|Naranja|Violeta|Marrón
+¿Quién escribió El principito?|Antoine de Saint-Exupéry|Julio Verne|Hans Christian Andersen|Roald Dahl
+¿Quién escribió la saga de Harry Potter?|J. K. Rowling|J. R. R. Tolkien|Suzanne Collins|C. S. Lewis
+¿Quién escribió It, la novela del payaso Pennywise?|Stephen King|Edgar Allan Poe|Agatha Christie|Dan Brown
+¿Quién pintó Los girasoles?|Vincent van Gogh|Claude Monet|Pablo Picasso|Salvador Dalí
+¿En qué ciudad está el Museo del Louvre?|París|Londres|Roma|Madrid
+¿Quién creó a Mafalda?|Quino|Fontanarrosa|Maitena|Liniers
+¿De qué metal es la Torre Eiffel?|Hierro|Cobre|Aluminio|Bronce
+¿Quién diseñó el Park Güell de Barcelona?|Antoni Gaudí|Le Corbusier|Norman Foster|Pablo Picasso
+¿Qué detective vive en el 221B de Baker Street?|Sherlock Holmes|Hércules Poirot|Philip Marlowe|Auguste Dupin
+¿En qué ciudad está la Alhambra?|Granada|Sevilla|Córdoba|Málaga
+¿Con qué material se hace el origami?|Papel|Arcilla|Madera|Tela
+¿Qué dibuja un arquitecto para representar una casa vista desde arriba?|Una planta|Una partitura|Un guion|Un patrón
+¿Cómo se llama un cuadro que un artista hace de sí mismo?|Autorretrato|Bodegón|Paisaje|Mural`,`
+¿Qué sustancia es H₂O?|Agua|Sal|Oxígeno|Azúcar
+¿Qué planeta está más cerca del Sol?|Mercurio|Venus|Marte|La Tierra
+¿Qué planeta se conoce como «el planeta rojo»?|Marte|Júpiter|Venus|Saturno
+¿Qué órgano bombea la sangre?|El corazón|El pulmón|El hígado|El riñón
+¿Qué producen las abejas?|Miel|Leche|Seda|Aceite
+¿Qué gas necesitamos respirar para vivir?|Oxígeno|Helio|Metano|Neón
+¿Cuántos planetas tiene el sistema solar?|8|7|10|12
+¿Cuántas patas tiene una araña?|8|6|10|4
+¿A cuántos grados hierve el agua a nivel del mar?|100 °C|50 °C|80 °C|150 °C
+¿En qué se convierte una oruga?|En mariposa|En abeja|En libélula|En araña
+¿Cuántos días tiene un año bisiesto?|366|365|364|360
+¿Cuál es el animal terrestre más rápido?|Guepardo|León|Caballo|Galgo
+¿Qué científico asociamos a la gravedad y una manzana?|Isaac Newton|Albert Einstein|Charles Darwin|Galileo Galilei
+¿Quién formuló E = mc²?|Albert Einstein|Isaac Newton|Nikola Tesla|Stephen Hawking
+¿Por qué vitamina son conocidas las naranjas?|C|A|D|K
+¿Cuántos lados tiene un hexágono?|6|5|7|8
+¿Qué empresa fundaron Steve Jobs y Steve Wozniak?|Apple|Microsoft|Google|IBM
+¿Qué astro orbita alrededor de la Tierra?|La Luna|El Sol|Marte|Venus
+¿Qué animal es un mamífero?|Delfín|Tiburón|Pingüino|Cocodrilo
+¿Qué proceso usan las plantas para fabricar alimento con luz?|Fotosíntesis|Digestión|Fermentación|Evaporación`,`
+¿Cuántos jugadores por equipo hay en el campo en fútbol?|11|10|9|12
+¿En qué ciudad nació Lionel Messi?|Rosario|Buenos Aires|Córdoba|Mendoza
+¿Cada cuántos años se celebran los Juegos Olímpicos de verano?|4|2|3|5
+¿Qué tarjeta expulsa a un futbolista?|Roja|Amarilla|Verde|Azul
+¿A qué deporte jugaba Rafa Nadal?|Tenis|Golf|Baloncesto|Ciclismo
+¿Dónde se jugó el Mundial de fútbol de 2022?|Catar|Rusia|Brasil|Sudáfrica
+¿En qué juego se dice «jaque mate»?|Ajedrez|Damas|Póker|Dominó
+¿Cómo se conoce popularmente el estadio de Boca?|La Bombonera|El Monumental|El Cilindro|El Gasómetro
+¿Dónde juega como local el Real Madrid?|Santiago Bernabéu|Camp Nou|Mestalla|San Mamés
+¿En qué deporte se golpea un volante con una raqueta?|Bádminton|Tenis|Squash|Pádel
+¿Cuántas caras tiene un dado común?|6|4|8|10
+¿Cuántos palos tiene la baraja española?|4|3|5|6
+¿Qué empresa creó a Super Mario?|Nintendo|Sega|Sony|Atari
+¿Con qué equipo ganó seis anillos Michael Jordan?|Chicago Bulls|Los Angeles Lakers|Boston Celtics|Miami Heat
+¿De qué deporte es el Tour de Francia?|Ciclismo|Atletismo|Automovilismo|Natación
+¿De qué franquicia es Pikachu?|Pokémon|Digimon|Zelda|Sonic
+¿En qué deporte compite Lewis Hamilton?|Fórmula 1|Tenis|Golf|Motociclismo
+¿En qué juego de mesa compras calles y cobras alquiler?|Monopoly|Risk|Cluedo|Scrabble
+¿Cuántos puntos vale un triple en baloncesto?|3|2|1|4
+¿Qué se usa para hacer surf?|Una tabla|Un remo|Un trineo|Una red`,`
+¿Cómo se llama el protagonista de El rey león?|Simba|Bambi|Dumbo|Baloo
+¿De qué saga es Darth Vader?|Star Wars|Star Trek|Matrix|Terminator
+¿De qué país es Shakira?|Colombia|México|España|Venezuela
+¿En qué ciudad viven los Simpson?|Springfield|Quahog|South Park|Gotham
+¿Qué actor interpretó a Jack en Titanic?|Leonardo DiCaprio|Brad Pitt|Tom Cruise|Johnny Depp
+¿Cómo se llama el colegio de Harry Potter?|Hogwarts|Narnia|Rivendel|Xavier
+¿Cómo se llama el vaquero de Toy Story?|Woody|Buzz|Rex|Andy
+¿De qué ciudad eran los Beatles?|Liverpool|Londres|Mánchester|Dublín
+¿De qué está hecho el trono de Juego de tronos?|De hierro|De oro|De madera|De piedra
+¿De qué color es Shrek?|Verde|Azul|Rojo|Amarillo
+¿Qué máscara usan los atracadores de La casa de papel?|Dalí|Picasso|Einstein|Chaplin
+¿Qué género cantaba Carlos Gardel?|Tango|Flamenco|Salsa|Bolero
+¿A quién llamaban «el rey del rock»?|Elvis Presley|Michael Jackson|Frank Sinatra|Bob Marley
+¿Qué actor interpretó a Indiana Jones en el cine de los 80?|Harrison Ford|Mel Gibson|Sylvester Stallone|Bruce Willis
+¿Qué superhéroe protege Gotham?|Batman|Superman|Spider-Man|Iron Man
+¿Cuántos amigos protagonizan Friends?|6|5|4|7
+¿Quién canta Despacito con Daddy Yankee?|Luis Fonsi|Enrique Iglesias|Maluma|Ricky Martin
+¿Qué animales reviven en Jurassic Park?|Dinosaurios|Mamuts|Dragones|Tigres dientes de sable
+¿Dónde vive Bob Esponja?|En una piña|En una concha|En una roca|En un barco
+¿Qué instrumento tiene teclas blancas y negras?|Piano|Violín|Flauta|Guitarra`];
+const D=[`
+¿Cuál es la capital de Burkina Faso?|Uagadugú|Bamako|Niamey|Lomé
+¿Cuál es la capital de Kazajistán?|Astaná|Almaty|Biskek|Taskent
+¿Qué país está completamente rodeado por Sudáfrica?|Lesoto|Esuatini|Botsuana|Namibia
+¿Qué río atraviesa Bagdad?|Tigris|Éufrates|Jordán|Karún
+¿Cuál es la capital de Bután?|Timbu|Katmandú|Daca|Malé
+¿Cuál es la segunda montaña más alta de África?|Monte Kenia|Ras Dashen|Toubkal|Monte Camerún
+Además de Liechtenstein, ¿qué país solo limita con países sin salida al mar?|Uzbekistán|Kirguistán|Tayikistán|Mongolia
+¿Qué estrecho separa Tasmania de Australia continental?|Bass|Cook|Torres|Foveaux
+¿Cuál es la capital de Surinam?|Paramaribo|Georgetown|Cayena|Bridgetown
+¿En qué región italiana está Matera?|Basilicata|Apulia|Calabria|Campania
+¿De qué provincia canadiense es capital Halifax?|Nueva Escocia|Nuevo Brunswick|Manitoba|Saskatchewan
+¿Qué isla comparten Indonesia, Malasia y Brunéi?|Borneo|Sumatra|Nueva Guinea|Timor
+¿Cuál es la capital de Myanmar?|Naipyidó|Rangún|Mandalay|Vientián
+¿A qué país pertenece el archipiélago de Svalbard?|Noruega|Dinamarca|Islandia|Finlandia
+¿En qué país está el desierto de Taklamakán?|China|Mongolia|Irán|Kazajistán
+¿Cuál es el volcán más alto del mundo?|Ojos del Salado|Cotopaxi|Llullaillaco|Kilimanjaro
+¿Qué mar no tiene costas?|Mar de los Sargazos|Mar del Coral|Mar de Arafura|Mar de Banda
+¿Cuál es la única lengua oficial de Andorra?|Catalán|Español|Francés|Occitano
+¿Qué lago casi desaparecido comparten Kazajistán y Uzbekistán?|Mar de Aral|Baljash|Issyk-Kul|Lago Van
+¿Cómo se llamaba Sri Lanka hasta 1972?|Ceilán|Siam|Birmania|Formosa`,`
+¿Qué paz puso fin a la guerra de los Treinta Años?|Westfalia|Utrecht|Augsburgo|Cateau-Cambrésis
+¿En qué batalla venció Guillermo el Conquistador en 1066?|Hastings|Agincourt|Bosworth|Stamford Bridge
+¿Qué tratado de 1494 repartió el Nuevo Mundo entre España y Portugal?|Tordesillas|Alcáçovas|Zaragoza|Madrid
+¿Quién fue el primer emperador de China?|Qin Shi Huang|Kublai Kan|Han Wudi|Puyi
+¿En qué año fue coronado emperador Carlomagno?|800|732|962|1000
+¿En qué batalla fue capturado Francisco I de Francia?|Pavía|Marignano|San Quintín|Ceriñola
+¿En qué año fue el combate de la Vuelta de Obligado?|1845|1838|1852|1827
+¿Quién presidió la Primera Junta en Buenos Aires?|Cornelio Saavedra|Mariano Moreno|Juan José Paso|Juan José Castelli
+¿Quién derrotó a Aníbal en Zama?|Escipión el Africano|Julio César|Cayo Mario|Fabio Máximo
+¿Quién asesinó al archiduque Francisco Fernando?|Gavrilo Princip|Lee Harvey Oswald|Gaetano Bresci|Nedeljko Čabrinović
+¿A quién llamaron «la reina de los nueve días» en Inglaterra?|Juana Grey|Ana Bolena|María Tudor|Catalina Parr
+¿Qué rey visigodo se convirtió al catolicismo en el 587?|Recaredo|Leovigildo|Wamba|Rodrigo
+¿Qué dinastía china sucedió a la Ming?|Qing|Yuan|Song|Tang
+¿Quién fue el primer presidente constitucional de Uruguay?|Fructuoso Rivera|Manuel Oribe|José Artigas|Juan Antonio Lavalleja
+¿Qué tratado de 1923 fijó las fronteras de la Turquía moderna?|Lausana|Sèvres|Trianón|Neuilly
+¿En qué año fue la batalla de Lepanto?|1571|1588|1535|1609
+¿En qué mes del calendario revolucionario cayó Robespierre?|Termidor|Brumario|Germinal|Fructidor
+¿Qué dinastía gobernó Rusia antes que los Romanov y el Período Tumultuoso?|Rúrika|Jagellón|Habsburgo|Piast
+¿Qué ciudad fue capital del Imperio hitita?|Hattusa|Nínive|Ur|Persépolis
+¿Quién lideró la revolución que independizó Haití en 1804?|Jean-Jacques Dessalines|François Duvalier|Henri Christophe|Alexandre Pétion`,`
+¿Quién proyectó las Termas de Vals?|Peter Zumthor|Jacques Herzog|Mario Botta|Tadao Ando
+¿Quién diseñó el Instituto Salk, en California?|Louis Kahn|Richard Neutra|Philip Johnson|Eero Saarinen
+¿Para qué año se construyó el Pabellón Alemán de Barcelona?|1929|1919|1936|1951
+¿Quién proyectó la Casa Curutchet, en La Plata?|Le Corbusier|Amancio Williams|Oscar Niemeyer|Clorindo Testa
+¿Quién construyó la iglesia de Cristo Obrero, en Atlántida (Uruguay)?|Eladio Dieste|Julio Vilamajó|Félix Candela|Rafael Viñoly
+¿Quién diseñó la Villa Rotonda, cerca de Vicenza?|Andrea Palladio|Donato Bramante|Leon Battista Alberti|Francesco Borromini
+¿Quién proyectó la Iglesia de la Luz, en Osaka?|Tadao Ando|Kenzo Tange|Toyo Ito|Kengo Kuma
+¿Quién diseñó la terminal de TWA del aeropuerto JFK?|Eero Saarinen|Louis Kahn|Minoru Yamasaki|I. M. Pei
+¿Quién proyectó el Museo de Arte de São Paulo (MASP)?|Lina Bo Bardi|Oscar Niemeyer|Lúcio Costa|Vilanova Artigas
+¿Cómo se llama la abertura circular de la cúpula del Panteón?|Óculo|Linterna|Pechina|Ábside
+¿Qué elemento permite pasar de una base cuadrada a una cúpula?|Pechina|Arbotante|Contrafuerte|Arquitrabe
+¿Quién pintó El matrimonio Arnolfini?|Jan van Eyck|Rogier van der Weyden|Hans Holbein|El Bosco
+¿Quién escribió Pedro Páramo?|Juan Rulfo|Carlos Fuentes|Octavio Paz|Alejo Carpentier
+¿Quién escribió La invención de Morel?|Adolfo Bioy Casares|Silvina Ocampo|Leopoldo Lugones|Macedonio Fernández
+¿Quién pintó Nighthawks?|Edward Hopper|Grant Wood|Andrew Wyeth|Jackson Pollock
+¿Con qué seudónimo publicó Stephen King varias novelas?|Richard Bachman|George Stark|Robert Galbraith|Paul Sheldon
+¿Qué artista fundó el suprematismo?|Kazimir Malévich|Vasili Kandinski|Piet Mondrian|El Lissitzky
+¿Quién esculpió El éxtasis de santa Teresa?|Gian Lorenzo Bernini|Donatello|Antonio Canova|Benvenuto Cellini
+¿Quién proyectó el Kursaal de San Sebastián?|Rafael Moneo|Álvaro Siza|Santiago Calatrava|Alberto Campo Baeza
+¿Quién escribió El hombre sin atributos?|Robert Musil|Thomas Mann|Hermann Broch|Stefan Zweig`,`
+¿Qué elemento tiene el símbolo W?|Wolframio|Vanadio|Titanio|Wolastonita
+¿Qué elemento tiene número atómico 26?|Hierro|Cobre|Níquel|Calcio
+¿Cuántos quarks de valencia tiene un protón?|3|2|1|4
+¿Cuál es el hueso más pequeño del cuerpo humano?|Estribo|Yunque|Martillo|Hioides
+¿Qué planeta del sistema solar tiene el día más corto?|Júpiter|Saturno|Mercurio|Marte
+¿Qué algoritmo es O(n log n) de media y O(n²) en el peor caso?|Quicksort|Mergesort|Heapsort|Búsqueda binaria
+¿En qué capa del modelo OSI opera IP?|Red (3)|Transporte (4)|Enlace (2)|Sesión (5)
+¿Quién creó el lenguaje Python?|Guido van Rossum|James Gosling|Bjarne Stroustrup|Dennis Ritchie
+¿Cuánto es FF hexadecimal en decimal?|255|256|240|128
+¿Cuál es aproximadamente la semivida del carbono 14?|5.730 años|1.200 años|24.000 años|100.000 años
+¿En qué unidad se mide la capacidad eléctrica?|Faradio|Henrio|Tesla|Weber
+¿Qué luna es el cuerpo con más actividad volcánica del sistema solar?|Ío|Europa|Titán|Tritón
+¿A qué temperatura coinciden las escalas Celsius y Fahrenheit?|−40|0|−32|−100
+¿Al final de qué período se extinguieron los dinosaurios no avianos?|Cretácico|Jurásico|Triásico|Pérmico
+¿Cuál es el gas noble más abundante en la atmósfera?|Argón|Helio|Neón|Kriptón
+¿Quién descubrió el neutrón?|James Chadwick|Ernest Rutherford|J. J. Thomson|Enrico Fermi
+¿Quién demostró el último teorema de Fermat?|Andrew Wiles|Grigori Perelman|Terence Tao|Leonhard Euler
+¿Qué enzima de la saliva empieza a digerir el almidón?|Amilasa|Pepsina|Lactasa|Tripsina
+¿Quién desarrolló uno de los primeros compiladores, el A-0?|Grace Hopper|Ada Lovelace|Margaret Hamilton|John Backus
+¿Qué partícula transmite la fuerza nuclear fuerte entre quarks?|Gluon|Fotón|Bosón W|Gravitón`,`
+¿Dónde se celebraron los primeros Juegos Olímpicos de Invierno?|Chamonix|St. Moritz|Lake Placid|Oslo
+¿Quién marcó 13 goles en un solo Mundial?|Just Fontaine|Gerd Müller|Sándor Kocsis|Eusébio
+¿Cuántos puntos anotó Wilt Chamberlain en su partido récord de la NBA?|100|81|92|73
+¿Qué gimnasta logró el primer 10 olímpico, en Montreal 1976?|Nadia Comăneci|Olga Kórbut|Nelli Kim|Mary Lou Retton
+¿En qué Juegos ganó Dick Fosbury con su nueva técnica de salto?|México 1968|Tokio 1964|Múnich 1972|Roma 1960
+¿Quién fue el primer campeón mundial de Fórmula 1, en 1950?|Giuseppe Farina|Juan Manuel Fangio|Alberto Ascari|Stirling Moss
+¿Cuántos majors de golf ganó Jack Nicklaus?|18|15|14|21
+¿Cuál es el break máximo habitual en snooker?|147|155|180|100
+¿Quién marcó el gol decisivo del Maracanazo?|Alcides Ghiggia|Juan Schiaffino|Obdulio Varela|Óscar Míguez
+¿A quién venció Bobby Fischer en el Mundial de 1972?|Borís Spaski|Anatoli Kárpov|Tigrán Petrosián|Mijaíl Tal
+¿Cuál es la puntuación perfecta en una partida de bolos?|300|200|250|400
+¿Cuántos jugadores por equipo hay en el agua en waterpolo?|7|6|8|5
+¿Qué tamaño tiene el tablero habitual de go?|19 × 19|15 × 15|21 × 21|10 × 10
+¿Quién fue el máximo goleador del Mundial de 1986?|Gary Lineker|Diego Maradona|Careca|Emilio Butragueño
+¿Quién ganó descalzo el maratón olímpico de Roma 1960?|Abebe Bikila|Mamo Wolde|Emil Zátopek|Haile Gebrselassie
+En el truco, ¿cuál es el máximo tanto posible de envido?|33|31|30|40
+¿Cuántas piedras lanza cada equipo por entrada (end) en curling?|8|6|4|10
+¿Cuánto pesa el disco masculino en atletismo?|2 kg|1 kg|3 kg|7,26 kg
+¿Qué tenista ganó los cuatro Grand Slams en 1962 y en 1969?|Rod Laver|Ken Rosewall|Roy Emerson|Björn Borg
+¿Quién ganó la primera Copa Libertadores, en 1960?|Peñarol|Santos|Independiente|Olimpia`,`
+¿Qué película ganó el primer Óscar a mejor película?|Alas|Amanecer|Metrópolis|El cantor de jazz
+¿Quién dirigió 8½?|Federico Fellini|Michelangelo Antonioni|Luchino Visconti|Vittorio De Sica
+¿Quién dirigió Rashomon?|Akira Kurosawa|Yasujirō Ozu|Kenji Mizoguchi|Masaki Kobayashi
+¿Qué habitación es la prohibida en la película El resplandor?|237|217|1408|101
+¿Quién dirigió Metrópolis, de 1927?|Fritz Lang|F. W. Murnau|Robert Wiene|Serguéi Eisenstein
+¿Quién dirigió La ciénaga?|Lucrecia Martel|Lucía Puenzo|María Luisa Bemberg|Albertina Carri
+¿Quién produjo Nevermind, de Nirvana?|Butch Vig|Steve Albini|Rick Rubin|Brian Eno
+¿En qué ciudad transcurre The Wire?|Baltimore|Filadelfia|Detroit|Chicago
+¿Quién compuso la música de Psicosis?|Bernard Herrmann|Ennio Morricone|Max Steiner|Nino Rota
+¿Quién dirigió La historia oficial?|Luis Puenzo|Adolfo Aristarain|Fernando Solanas|Eliseo Subiela
+¿Quién era el baterista de Led Zeppelin?|John Bonham|Keith Moon|Ginger Baker|Ian Paice
+¿Quién dirigió Stalker, de 1979?|Andréi Tarkovski|Serguéi Bondarchuk|Elem Klímov|Aleksandr Sokúrov
+¿Quién compuso la ópera Tosca?|Giacomo Puccini|Giuseppe Verdi|Gioachino Rossini|Gaetano Donizetti
+¿Quién dirigió Persona, de 1966?|Ingmar Bergman|Carl Theodor Dreyer|Jean-Luc Godard|Robert Bresson
+¿A nombre de qué banda se publicó Artaud, de Spinetta?|Pescado Rabioso|Almendra|Invisible|Sui Generis
+¿Qué actriz ganó cuatro Óscar de interpretación?|Katharine Hepburn|Meryl Streep|Ingrid Bergman|Bette Davis
+¿Quién dirigió El gatopardo?|Luchino Visconti|Roberto Rossellini|Federico Fellini|Bernardo Bertolucci
+¿Quién dirigió Cadena perpetua (Sueño de fuga)?|Frank Darabont|Rob Reiner|Brian De Palma|Robert Zemeckis
+¿Cómo se llama el dragón de Daemon en La casa del dragón?|Caraxes|Syrax|Vhagar|Sunfyre
+¿Quién compuso La consagración de la primavera?|Ígor Stravinski|Serguéi Prokófiev|Claude Debussy|Dmitri Shostakóvich`];
+const LV=["Fácil","Medio","Difícil"];
+const Q=[];[[1,CATS.map(c=>c.q)],[0,F],[2,D]].forEach(([d,b])=>b.forEach((t,k)=>t.trim().split("\n").forEach(l=>{const p=l.split("|");Q.push({c:k,d,t:p[0],o:p.slice(1)})})));
 
 /* ===================== REGLAS ===================== */
 const END=29, STAR=[5,11,17,23], BOLT=[3,9,14,20,26], T_Q=30, T_STEAL=15, MAXROW=3;
@@ -268,7 +520,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 const st={get(k,d){try{return JSON.parse(localStorage.getItem("mam_"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("mam_"+k,JSON.stringify(v))}catch{}}};
 let ID=st.get("id");if(!ID){ID=Math.random().toString(36).slice(2,12);st.set("id",ID)}
-let S=null, room="", local=false, clients=[], seenPeer=0, joining=null, tick=null, moveT=null, key="", ends=0, shown=[0,0], walking=false, lastSheet="", ac=null;
+let lvl=st.get("lvl",1), S=null, room="", local=false, clients=[], seenPeer=0, joining=null, tick=null, moveT=null, key="", ends=0, shown=[0,0], walking=false, lastSheet="", ac=null;
 
 const me=()=>S.players.findIndex(p=>p.id===ID);
 const actor=()=>S.phase==="steal"||S.phase==="final"?1-S.turn:S.turn;
@@ -283,9 +535,10 @@ function landed(){if(S.phase!=="move"||!mine())return;
   else if(STAR.includes(S.dest))commit(s=>{s.phase="pick"});
   else ask(S.dest%6)}
 function ask(cat){commit(s=>{
-  let pool=Q.map((q,i)=>i).filter(i=>Q[i].c===cat&&!s.used.includes(i));
-  if(!pool.length){s.used=s.used.filter(i=>Q[i].c!==cat);pool=Q.map((q,i)=>i).filter(i=>Q[i].c===cat)}
+  let pool=Q.map((q,i)=>i).filter(i=>Q[i].c===cat&&Q[i].d===s.lvl&&!s.used.includes(i));
+  if(!pool.length){s.used=s.used.filter(i=>!(Q[i].c===cat&&Q[i].d===s.lvl));pool=Q.map((q,i)=>i).filter(i=>Q[i].c===cat&&Q[i].d===s.lvl)}
   const old=st.get("seen",[]),fresh=pool.filter(i=>!old.includes(i));
+  if(!fresh.length)st.set("seen",old.filter(i=>!pool.includes(i)));
   const i=(fresh.length?fresh:pool)[rnd((fresh.length?fresh:pool).length)];
   s.used.push(i);s.q={i,order:mix([0,1,2,3]),gone:[],pick:null};s.phase="ask"})}
 function joker(){if(S.phase!=="ask"||!mine()||!S.players[S.turn].joker)return;
@@ -317,7 +570,7 @@ function rematch(){if(S.phase!=="over")return;commit(s=>{s.turn=1-s.winner;s.pla
 /* ===================== RED =====================
    Cada cambio de estado se publica entero, con versión. Se usan varios
    brokers a la vez: si uno se cae, el juego sigue por los otros. */
-const topic=x=>`manoamente/v1/${room}/${x}`;
+const topic=x=>`manoamente/v2/${room}/${x}`;
 function connect(){
   if(clients.length)return;
   clients=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:"mam_"+ID+"_"+rnd(1e6),connectTimeout:8000,reconnectPeriod:2000,keepalive:20});
@@ -335,7 +588,7 @@ function peer(d){if(d.id===ID)return;
 function valid(d){
   if(!d||!Number.isInteger(d.v)||!PHASES.includes(d.phase)||!Array.isArray(d.players)||!d.players.length||d.players.length>2)return false;
   if(d.q&&(!Q[d.q.i]||!Array.isArray(d.q.order)||!Array.isArray(d.q.gone)))return false;
-  if(!Array.isArray(d.used)||![0,1].includes(d.turn))return false;
+  if(![0,1,2].includes(d.lvl)||!Array.isArray(d.used)||![0,1].includes(d.turn))return false;
   return d.players.every(p=>typeof p.name==="string"&&Number.isInteger(p.pos)&&p.pos>=0&&p.pos<=END)}
 function recv(d){if(!valid(d))return;
   d.players.forEach(p=>p.name=p.name.slice(0,14));
@@ -349,10 +602,10 @@ function recv(d){if(!valid(d))return;
   if(!d.players.some(p=>p.id===ID))return;
   if(d.v>S.v||(d.v===S.v&&d.by>S.by)){S=d;changed()}}
 function net(){const n=$("#net");if(!n)return;
-  if(local){n.textContent="Un solo móvil";return}
+  if(local){n.textContent="Un solo móvil · "+LV[S.lvl];return}
   const other=S&&S.players[1-me()];
   n.textContent=!live().length?"🔴 Sin conexión, reintentando…":!other?"🟢 Conectado":Date.now()-seenPeer<16000?`🟢 ${other.name} en línea`:`🟡 Esperando la conexión de ${other.name}…`;
-  n.textContent+=` · Sala ${room}`}
+  n.textContent+=` · Sala ${room} · ${LV[S?S.lvl:lvl]}`}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){clients.forEach(c=>{if(!c.connected)c.reconnect()});ping();net()}});
 
 /* ===================== SONIDO ===================== */
@@ -363,8 +616,8 @@ const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
 /* ===================== PANTALLAS ===================== */
 let prev="";
 function changed(){
-  if(!local)st.set("game",{room,S});
-  if(S.q){const o=st.get("seen",[]);if(!o.includes(S.q.i))st.set("seen",[...o,S.q.i].slice(-110))}
+  if(!local)st.set("game2",{room,S});
+  if(S.q){const o=st.get("seen",[]);if(!o.includes(S.q.i))st.set("seen",[...o,S.q.i])}
   const ph=S.phase;
   if(ph!==prev){
     if(ph==="reveal"||ph==="over")S.q&&S.q.pick===0?snd([523,659,784]):snd([220,165],"sawtooth");
@@ -384,20 +637,23 @@ function clock(){const left=Math.max(0,ends-Date.now()),tot=(S.phase==="ask"?T_Q
 
 function home(msg=""){
   const h=location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);S=null;sheet.innerHTML="";
+  const levels=`<fieldset><legend>Dificultad de las preguntas</legend><div class="seg">${LV.map((n,i)=>`<label><input type="radio" name="lvl" value="${i}" ${i===lvl?"checked":""}><span>${n}</span></label>`).join("")}</div></fieldset>`;
   app.innerHTML=`<h1>Mano<br>a <i>Mente</i></h1><p class="dim">Dos jugadores, un tablero y ${Q.length} preguntas. Gana quien llega primero a la meta.</p>
   <label for="name">Tu nombre</label><input id="name" maxlength="14" autocomplete="off" value="${esc(st.get("name",""))}">
   ${h?`<button class="btn" id="join">Entrar en la sala ${h}</button><button class="link" id="nohash">Crear otra sala o usar otro código</button>`
-  :`<button class="btn" id="create">Crear sala</button>
+  :`${levels}<button class="btn" id="create">Crear sala</button>
   <label for="code">¿Te pasaron un código?</label><div class="row"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters"><button class="btn b2" id="join">Entrar</button></div>`}
   <p class="err" role="alert" id="err">${esc(msg)}</p>
-  <button class="link" id="solo">Jugar los dos en este móvil</button>
+  ${h?"":`<button class="link" id="solo">Jugar los dos en este móvil</button>`}
   <details><summary>Cómo se juega</summary><ul>
+  <li>Sigue las flechas desde la salida, abajo a la izquierda, hasta la meta, arriba a la derecha.</li>
   <li>Tira el dado y responde la categoría de la casilla. Si aciertas, te quedas allí y vuelves a tirar, hasta ${MAXROW} veces seguidas.</li>
   <li>Si fallas, regresas a donde estabas y el rival puede <b>robar</b>: si acierta, avanza 2.</li>
   <li>★ Eliges tú la categoría. ⚡ Si aciertas, avanzas 2 más.</li>
   <li>Cada uno tiene un comodín 50/50 por partida.</li>
   <li>En la meta, el rival elige la categoría de tu pregunta final.</li></ul></details>`;
   const name=()=>{const n=$("#name").value.trim();if(!n){$("#err").textContent="Escribe tu nombre.";$("#name").focus();return""}st.set("name",n);return n};
+  document.querySelectorAll("[name=lvl]").forEach(x=>x.onchange=()=>{lvl=+x.value;st.set("lvl",lvl)});
   if($("#create"))$("#create").onclick=()=>{const n=name();if(!n)return;
     room=Array.from({length:5},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ"[rnd(24)]).join("");
     history.replaceState(null,"","#"+room);S=blank([newP(ID,n)]);connect();changed()};
@@ -407,15 +663,16 @@ function home(msg=""){
     room=c;joining=n;history.replaceState(null,"","#"+c);connect();
     $("#join").disabled=true;$("#join").textContent="Entrando…";
     setTimeout(()=>{if(joining)fail(live().length?"No encontramos esa sala. Revisa el código y que la otra persona tenga el juego abierto.":"No hay conexión con el servicio de partidas. Prueba con otra red, o jugad los dos en este móvil.")},15000)};
-  $("#solo").onclick=()=>{const n=name();if(!n)return;local=true;S=blank([newP("a",n),newP("b","Rival")]);S.phase="roll";S.turn=rnd(2);changed()}}
-const blank=players=>({v:1,by:ID,phase:"lobby",players,turn:0,row:0,die:null,dest:null,q:null,used:[],msg:null,next:0,winner:null});
+  if($("#solo"))$("#solo").onclick=()=>{const n=name();if(!n)return;local=true;S=blank([newP("a",n),newP("b","Rival")]);S.phase="roll";S.turn=rnd(2);changed()}}
+const blank=players=>({v:1,lvl,by:ID,phase:"lobby",players,turn:0,row:0,die:null,dest:null,q:null,used:[],msg:null,next:0,winner:null});
 function fail(m){joining=null;clients.forEach(c=>c.end(true));clients=[];home(m)}
-function leave(){if(!confirm("¿Salir de la partida?"))return;st.set("game",null);history.replaceState(null,"",location.pathname+location.search);location.reload()}
+function leave(){if(!confirm("¿Salir de la partida?"))return;st.set("game2",null);history.replaceState(null,"",location.pathname+location.search);location.reload()}
 
 const xy=i=>{const r=Math.floor(i/6),c=i%6;return[r%2?5-c:c,4-r]};
-function tokens(){const b=$(".board");if(!b)return;const w=b.clientWidth,cell=(w-16-25)/6;
-  S.players.forEach((p,i)=>{const e=$("#tok"+i);if(!e)return;const[x,y]=xy(shown[i]),same=shown[0]===shown[1];
-    e.style.left=8+x*(cell+5)+cell/2-15+(same?(i?9:-9):0)+"px";e.style.top=8+y*(cell+5)+cell/2-22+"px"})}
+function tokens(){const t=document.querySelectorAll(".t");if(!t.length)return;
+  // las casillas se crean en orden: t[i] es la casilla i
+  S.players.forEach((p,i)=>{const e=$("#tok"+i),c=t[shown[i]];if(!e)return;
+    e.style.left=c.offsetLeft+c.offsetWidth/2-15+(shown[0]===shown[1]?(i?9:-9):0)+"px";e.style.top=c.offsetTop+c.offsetHeight/2-22+"px"})}
 window.addEventListener("resize",()=>S&&tokens());
 const goal=i=>S.dest!=null&&S.turn===i&&["move","pick","final","ask"].includes(S.phase)?S.dest:S.players[i].pos;
 function walk(){tokens();if(walking)return;walking=true;
@@ -429,7 +686,7 @@ const pips=n=>Array.from({length:9},(_,i)=>`<i class="${PIPS[n].includes(i)?"x":
 function render(){
   const ph=S.phase;
   if(ph==="lobby"){const url=location.href;sheet.innerHTML="";
-    app.innerHTML=`<h1>Sala lista</h1><p>Comparte el enlace con tu rival. La partida empieza sola cuando entre.</p><div class="big">${room}</div>
+    app.innerHTML=`<h1>Sala lista</h1><p>Comparte el enlace con tu rival. La partida empieza sola cuando entre.</p><div class="big">${room}</div><p style="text-align:center">Nivel: <b>${LV[S.lvl]}</b></p>
     <button class="btn" id="share">Compartir enlace</button><button class="link" id="out">Cancelar</button><p class="net" id="net"></p>`;
     $("#share").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Mano a Mente",text:"¿Te animas? Sala "+room,url});else{await navigator.clipboard.writeText(url);$("#share").textContent="Enlace copiado"}}catch{}};
     $("#out").onclick=leave;net();return}
@@ -442,10 +699,10 @@ function render(){
     $("#re").onclick=()=>{shown=[0,0];rematch()};$("#out").onclick=leave;net();return}
   if(!$(".board")){
     shown=S.players.map(p=>p.pos);
-    app.innerHTML=`<div class="pls"></div><div class="board">${Array.from({length:30},(_,i)=>{const[x,y]=xy(i),g=`grid-column:${x+1};grid-row:${y+1}`;
-      if(!i||i===END)return`<div class="t end" style="${g}">${i?"META":"SALIDA"}</div>`;
+    app.innerHTML=`<div class="pls"></div><div class="board">${Array.from({length:30},(_,i)=>{const[x,y]=xy(i),g=`grid-column:${x+1};grid-row:${y+1}`,ar=i===END?"":`<i class="ar ${i%6===5?"u":Math.floor(i/6)%2?"l":"r"}"><svg viewBox="0 0 12 12"><path d="M3.500 1.500 8.500 6l-5 4.500" fill="none" stroke="#22302e" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`;
+      if(!i||i===END)return`<div class="t end" style="${g}">${i?"META":"SALIDA"}${ar}</div>`;
       const c=CATS[i%6],s=STAR.includes(i)?"★":BOLT.includes(i)?"⚡":"";
-      return`<div class="t ${s?"sp":""}" data-s="${s}" style="${g};--c:${s==="★"?"#47635f":c.c}">${s==="★"?"❓":c.e}</div>`}).join("")}
+      return`<div class="t ${s?"sp":""}" data-s="${s}" style="${g};--c:${s==="★"?"#47635f":c.c}">${s==="★"?"❓":c.e}${ar}</div>`}).join("")}
       ${[0,1].map(i=>`<svg class="tok" id="tok${i}" viewBox="0 0 30 38"><path d="M15 1a9 9 0 0 1 6 15.700L27 33q1 4-3 4H6q-4 0-3-4L9 16.700A9 9 0 0 1 15 1z" fill="var(--p${i})" stroke="#22302e" stroke-width="2"/><text x="15" y="32">${esc((nm(i)[0]||"").toUpperCase())}</text></svg>`).join("")}</div>
       <div id="panel"></div><p class="net" id="net"></p><div style="text-align:center"><button class="link" id="out">Salir</button></div>`;
     $("#out").onclick=leave}
@@ -481,7 +738,7 @@ function drawSheet(){
   if($("#jok"))$("#jok").onclick=joker;if($("#nx"))$("#nx").onclick=next;if(!rev)clock()}
 
 /* ===================== ARRANQUE ===================== */
-(()=>{const g=st.get("game"),h=location.hash.slice(1).toUpperCase();
+(()=>{const g=st.get("game2"),h=location.hash.slice(1).toUpperCase();
   if(g&&g.room===h&&valid(g.S)){room=g.room;S=g.S;connect();changed()}else home()})();
 </script>
 </body>
